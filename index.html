@@ -1,56 +1,340 @@
-<!DOCTYPE html>
-<html>
 
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AWWAL’S YOGHURT HOMEPAGE </title>
-<marquee behavior="scroll" direction="LEFT"><h1 >WELCOME TO OUR HOMEPAGE</h1></marquee>
-<link rel="stylesheet" href="style.css">
-<h2> ABOUT US:</h2>
-<p> <em>AWWAL’S YOUGHURT is a student-owned yoghurt brand based in Lagos, Nigeria, bringing you fresh, creamy and enjoyable yoghurt made for a refreshing experience.
-OUR PRODUCTS:
-<br> <b>🥛PLAIN YOUGHURT:</b>
-Smooth, creamy and refreshing. A simple classic for anyone who enjoys the natural taste of quality yoghurt.
-<br>Size: 35cl
-<br>Price: ₦1,200 per bottle
-<br><b>🥥COCONUT YOUGHUT :</b>
-A creamy yoghurt with a delicious coconut flavour, perfect for customers who want something with an extra coconut touch.
-<br>Size: 35cl
-<br>Price: ₦1,200 per bottle</em></p>
-<h3>HOW TO ORDER 🛒 :</h3>
-<p> <em>Ordering from AWWAL’S YOUGHURT is simple and secure:
-<br>1.
-Select your preferred yoghurt:
-Plain Yoghurt — ₦1,200
-Coconut Yoghurt — ₦1,200
-<br>2. Select Your Quantity:
-Choose the number of 35cl bottles you would like to order. Your total price will be calculated automatically.
-<br>3. Enter Your Details:
-Provide your:
-Full Name
-Phone Number
-Delivery Address (for delivery)
-Preferred Delivery or Pickup option
-<br>4. Review Your Order:
-Check your selected yoghurt, quantity, customer details, delivery/pickup option and total amount before proceeding.
-<br>5. Make Payment:
-Click “Pay & Place Order” to make your payment securely through our online payment system.<br>6.Payment Confirmation:
-Your payment will be verified automatically. Your order will only be confirmed after a successful payment.
-<br>7.Order Confirmed:
-Once your payment is successful, you will receive an Order Confirmation with your unique Order ID.
-<br>8. Delivery or Pickup:Your order will then be prepared and made ready for delivery or pickup according to the option you selected.
-</em></p>
-<b>Fresh Yoghurt. Simple Ordering. Great Service</b>
-<b><center>CONTACT 07044893135 FOR MORE INFORMATION</center></b>
-<center><button class="button" type="classic"><a href="Next.html">Next</a></button></center>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWWAL'S YOUGHURT | Loyalty Portal</title>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: #eef4fb;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 30px 24px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      color: #174c91;
+      text-align: center;
+      font-size: 25px;
+      margin-bottom: 5px;
+    }
+
+    .tagline {
+      text-align: center;
+      color: #777;
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #174c91;
+      font-size: 21px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 9px 0;
+      border: 1px solid #d5dce5;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #174c91;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .switch {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .switch a {
+      color: #174c91;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #message {
+      text-align: center;
+      font-size: 14px;
+      margin-top: 16px;
+      color: #174c91;
+      overflow-wrap: anywhere;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
 </head>
 
 <body>
-  
-</body>
 
-</html><tag>
-  <!--Tab to edit-->
-</tag>
+  <main class="container">
+
+    <h1>AWWAL'S YOUGHURT</h1>
+    <p class="tagline">Home of Fresh Yoghurt</p>
+
+    <!-- REGISTRATION -->
+    <section id="registerSection">
+      <h2>Create Your Account</h2>
+
+      <form id="registerForm">
+        <input
+          type="text"
+          id="fullName"
+          placeholder="Full name"
+          autocomplete="name"
+          required
+        >
+
+        <input
+          type="tel"
+          id="phone"
+          placeholder="Phone number"
+          autocomplete="tel"
+          required
+        >
+
+        <input
+          type="email"
+          id="registerEmail"
+          placeholder="Email address"
+          autocomplete="email"
+          required
+        >
+
+        <input
+          type="password"
+          id="registerPassword"
+          placeholder="Create password (at least 6 characters)"
+          autocomplete="new-password"
+          minlength="6"
+          required
+        >
+
+        <button type="submit" id="registerButton">
+          Create Account
+        </button>
+      </form>
+
+      <p class="switch">
+        Already have an account?
+        <a id="showLogin">Log in</a>
+      </p>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="loginSection" class="hidden">
+      <h2>Welcome Back!</h2>
+
+      <form id="loginForm">
+        <input
+          type="email"
+          id="loginEmail"
+          placeholder="Email address"
+          autocomplete="email"
+          required
+        >
+
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="Password"
+          autocomplete="current-password"
+          required
+        >
+
+        <button type="submit" id="loginButton">
+          Log In
+        </button>
+      </form>
+
+      <p class="switch">
+        New customer?
+        <a id="showRegister">Create an account</a>
+      </p>
+    </section>
+
+    <p id="message" role="status" aria-live="polite"></p>
+
+  </main>
+
+  <script>
+    // SUPABASE CONNECTION
+    const SUPABASE_URL =
+      "https://mfzoqrsleaymchyokkij.supabase.co";
+
+    const SUPABASE_KEY =const SUPABASE_KEY =
+  "sb_publishable_3hv-thV8K4B-EyuEQBl9PA_Lej5kcUx";
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const message = document.getElementById("message");
+
+    const registerSection =
+      document.getElementById("registerSection");
+
+    const loginSection =
+      document.getElementById("loginSection");
+
+    // SWITCH TO LOGIN
+    document.getElementById("showLogin").onclick = function() {
+      registerSection.classList.add("hidden");
+      loginSection.classList.remove("hidden");
+      message.textContent = "";
+    };
+
+    // SWITCH TO REGISTRATION
+    document.getElementById("showRegister").onclick = function() {
+      loginSection.classList.add("hidden");
+      registerSection.classList.remove("hidden");
+      message.textContent = "";
+    };
+
+    // REGISTER CUSTOMER
+    document.getElementById("registerForm").onsubmit =
+      async function(event) {
+
+        event.preventDefault();
+
+        const button =
+          document.getElementById("registerButton");
+
+        button.disabled = true;
+        message.textContent = "Creating your account...";
+
+        const fullName =
+          document.getElementById("fullName").value.trim();
+
+        const phone =
+          document.getElementById("phone").value.trim();
+
+        const email =
+          document.getElementById("registerEmail").value.trim();
+
+        const password =
+          document.getElementById("registerPassword").value;
+
+        try {
+          const { data, error } =
+            await supabaseClient.auth.signUp({
+              email: email,
+              password: password,
+              options: {
+                data: {
+                  full_name: fullName,
+                  phone: phone
+                }
+              }
+            });
+
+          if (error) throw error;
+
+          if (data.session) {
+            window.location.href = "dashboard.html";
+          } else {
+            message.textContent =
+              "Account created! Please confirm your email, then log in.";
+          }
+
+        } catch (error) {
+          message.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      };
+
+    // LOGIN CUSTOMER
+    document.getElementById("loginForm").onsubmit =
+      async function(event) {
+
+        event.preventDefault();
+
+        const button =
+          document.getElementById("loginButton");
+
+        button.disabled = true;
+        message.textContent = "Logging in...";
+
+        const email =
+          document.getElementById("loginEmail").value.trim();
+
+        const password =
+          document.getElementById("loginPassword").value;
+
+        try {
+          const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+              email: email,
+              password: password
+            });
+
+          if (error) throw error;
+
+          if (data.session) {
+            window.location.href = "dashboard.html";
+          }
+
+        } catch (error) {
+          message.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      };
+
+    // CHECK IF CUSTOMER IS ALREADY LOGGED IN
+    async function checkSession() {
+      const { data, error } =
+        await supabaseClient.auth.getSession();
+
+      if (!error && data.session) {
+        window.location.href = "dashboard.html";
+      }
+    }
+
+    checkSession();
+  </script>
+
+</body>
+</html>
