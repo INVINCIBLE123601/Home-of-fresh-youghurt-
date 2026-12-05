@@ -1,0 +1,465 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard | AWWAL'S YOUGHURT</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f1f5fa;
+      color: #252525;
+    }
+
+    header {
+      background: #174c91;
+      color: white;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 23px;
+    }
+
+    header p {
+      margin-bottom: 0;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: 25px auto;
+      padding: 0 15px;
+    }
+
+    .welcome {
+      margin-bottom: 20px;
+    }
+
+    .welcome h2 {
+      color: #174c91;
+      margin-bottom: 5px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    }
+
+    .card h3 {
+      color: #174c91;
+      margin-top: 0;
+    }
+
+    .detail {
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .detail strong {
+      color: #333;
+    }
+
+    .referral-code {
+      background: #edf3fc;
+      color: #174c91;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+      letter-spacing: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .progress-background {
+      height: 14px;
+      background: #e4e8ee;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #174c91;
+      border-radius: 20px;
+      transition: width 0.3s;
+    }
+
+    .progress-text {
+      color: #555;
+      font-size: 14px;
+    }
+
+    .reward-item {
+      padding: 13px;
+      background: #f1f5fa;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .reward-item p {
+      margin: 5px 0;
+    }
+
+    .logout-button {
+      width: 100%;
+      padding: 14px;
+      background: #174c91;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 25px;
+    }
+
+    #message {
+      text-align: center;
+      color: #174c91;
+      padding: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .muted {
+      color: #777;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>AWWAL'S YOUGHURT</h1>
+    <p>Home of Fresh Yoghurt</p>
+  </header>
+
+  <main class="container">
+
+    <section class="welcome">
+      <h2>Welcome, <span id="customerName">Customer</span>!</h2>
+      <p>Your customer loyalty dashboard.</p>
+    </section>
+
+    <div id="message">Loading your dashboard...</div>
+
+    <section class="card">
+      <h3>My Account</h3>
+
+      <p class="detail">
+        <strong>Full name:</strong>
+        <span id="fullName">Loading...</span>
+      </p>
+
+      <p class="detail">
+        <strong>Email:</strong>
+        <span id="email">Loading...</span>
+      </p>
+
+      <p class="detail">
+        <strong>Phone number:</strong>
+        <span id="phone">Loading...</span>
+      </p>
+    </section>
+
+    <section class="card">
+      <h3>My Referral Code</h3>
+
+      <p>Share your referral code with friends.</p>
+
+      <div class="referral-code" id="referralCode">
+        Loading...
+      </div>
+
+      <p class="muted" id="referralMessage">
+        Your personal referral code.
+      </p>
+
+      <button id="copyReferral"
+        style="padding:10px 15px; background:#174c91;
+        color:white; border:0; border-radius:7px;">
+        Copy Referral Code
+      </button>
+    </section>
+
+    <section class="card">
+      <h3>My Bottle Progress</h3>
+
+      <p class="detail">
+        Verified bottles:
+        <strong id="bottleCount">0</strong>
+      </p>
+
+      <div class="progress-background">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <p class="progress-text" id="progressText">
+        0 of 10 bottles completed.
+      </p>
+
+      <p class="muted">
+        Every 10 verified bottles brings you closer to a loyalty reward.
+      </p>
+    </section>
+
+    <section class="card">
+      <h3>My Rewards</h3>
+      <div id="rewardsList">
+        <p class="muted">Loading your rewards...</p>
+      </div>
+    </section>
+
+    <button class="logout-button" id="logoutButton">
+      Log Out
+    </button>
+
+  </main>
+
+  <script>
+    // SUPABASE CONNECTION
+    const SUPABASE_URL =
+      "https://mfzoqrsleaymchyokkij.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_3hv-thV8K4B-EyuEQBl9PA_Lej5kcUx";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const message = document.getElementById("message");
+
+    // LOAD CUSTOMER INFORMATION
+    async function loadDashboard() {
+
+      message.textContent = "Loading your information...";
+
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        window.location.replace("index.html");
+        return;
+      }
+
+      const user = sessionData.session.user;
+
+      // LOAD PROFILE
+      const { data: profile, error: profileError } =
+        await supabaseClient
+          .from("profiles")
+          .select("full_name, phone, referral_code")
+          .eq("id", user.id)
+          .maybeSingle();
+
+      if (profileError) {
+        message.textContent =
+          "Could not load your profile: " + profileError.message;
+        return;
+      }
+
+      if (!profile) {
+        message.textContent =
+          "Your profile was not found. Please contact the administrator.";
+        return;
+      }
+
+      document.getElementById("customerName").textContent =
+        profile.full_name || "Customer";
+
+      document.getElementById("fullName").textContent =
+        profile.full_name || "Not provided";
+
+      document.getElementById("email").textContent =
+        user.email || "Not available";
+
+      document.getElementById("phone").textContent =
+        profile.phone || "Not provided";
+
+      document.getElementById("referralCode").textContent =
+        profile.referral_code || "Not generated";
+
+      // LOAD VERIFIED PURCHASES
+      const { data: purchases, error: purchaseError } =
+        await supabaseClient
+          .from("purchases")
+          .select("quantity")
+          .eq("customer_id", user.id)
+          .eq("status", "verified");
+
+      if (purchaseError) {
+        message.textContent =
+          "Could not load bottle progress: " + purchaseError.message;
+        return;
+      }
+
+      let totalBottles = 0;
+
+      purchases.forEach(function(purchase) {
+        totalBottles += Number(purchase.quantity) || 0;
+      });
+
+      document.getElementById("bottleCount").textContent =
+        totalBottles;
+
+      const progress = Math.min((totalBottles / 10) * 100, 100);
+
+      document.getElementById("progressFill").style.width =
+        progress + "%";
+
+      document.getElementById("progressText").textContent =
+        totalBottles >= 10
+          ? "You have reached the 10-bottle milestone!"
+          : totalBottles + " of 10 bottles completed.";
+
+      // LOAD CUSTOMER REWARDS
+      await loadRewards(user.id);
+
+      message.textContent = "Your dashboard is ready!";
+    }
+
+    // LOAD REWARDS ASSIGNED TO CUSTOMER
+    async function loadRewards(customerId) {
+
+      const rewardsList =
+        document.getElementById("rewardsList");
+
+      const { data: customerRewards, error } =
+        await supabaseClient
+          .from("customer_rewards")
+          .select("reward_id, status")
+          .eq("customer_id", customerId);
+
+      if (error) {
+        rewardsList.textContent =
+          "Could not load rewards: " + error.message;
+        return;
+      }
+
+      if (!customerRewards || customerRewards.length === 0) {
+        rewardsList.innerHTML =
+          '<p class="muted">You have no rewards assigned yet. Keep earning verified bottles!</p>';
+        return;
+      }
+
+      const rewardIds = [
+        ...new Set(customerRewards.map(item => item.reward_id))
+      ];
+
+      const { data: rewards, error: rewardError } =
+        await supabaseClient
+          .from("rewards")
+          .select("id, reward_name, description")
+          .in("id", rewardIds);
+
+      if (rewardError) {
+        rewardsList.textContent =
+          "Could not load reward details.";
+        return;
+      }
+
+      rewardsList.innerHTML = "";
+
+      customerRewards.forEach(function(item) {
+
+        const reward = rewards.find(
+          r => r.id === item.reward_id
+        );
+
+        if (!reward) return;
+
+        const card = document.createElement("div");
+        card.className = "reward-item";
+
+        const name = document.createElement("strong");
+        name.textContent = reward.reward_name;
+
+        const description = document.createElement("p");
+        description.textContent = reward.description || "";
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + item.status;
+
+        card.appendChild(name);
+        card.appendChild(description);
+        card.appendChild(status);
+
+        rewardsList.appendChild(card);
+      });
+
+      if (!rewardsList.children.length) {
+        rewardsList.textContent =
+          "No reward details are available yet.";
+      }
+    }
+
+    // COPY REFERRAL CODE
+    document.getElementById("copyReferral").onclick =
+      async function() {
+
+        const code =
+          document.getElementById("referralCode").textContent;
+
+        if (!code || code === "Not generated" || code === "Loading...") {
+          document.getElementById("referralMessage").textContent =
+            "No referral code is available yet.";
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(code);
+
+          document.getElementById("referralMessage").textContent =
+            "Referral code copied!";
+
+        } catch (error) {
+          document.getElementById("referralMessage").textContent =
+            "Please copy your code manually: " + code;
+        }
+      };
+
+    // LOG OUT
+    document.getElementById("logoutButton").onclick =
+      async function() {
+
+        const { error } =
+          await supabaseClient.auth.signOut();
+
+        if (error) {
+          message.textContent = error.message;
+          return;
+        }
+
+        window.location.replace("index.html");
+      };
+
+    // START DASHBOARD
+    loadDashboard().catch(function(error) {
+      message.textContent =
+        "Something went wrong: " + error.message;
+    });
+
+  </script>
+
+</body>
+</html>
